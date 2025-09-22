@@ -16,8 +16,7 @@ export default function SignUpPage() {
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [confirmPassword, setConfirmPassword] = useState("")
-  const [firstName, setFirstName] = useState("")
-  const [lastName, setLastName] = useState("")
+  const [fullName, setFullName] = useState("")
   const [role, setRole] = useState<"student" | "admin">("student")
   const [error, setError] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(false)
@@ -42,8 +41,7 @@ export default function SignUpPage() {
         options: {
           emailRedirectTo: process.env.NEXT_PUBLIC_DEV_SUPABASE_REDIRECT_URL || `${window.location.origin}/dashboard`,
           data: {
-            first_name: firstName,
-            last_name: lastName,
+            full_name: fullName,
             role: role,
           },
         },
@@ -52,12 +50,11 @@ export default function SignUpPage() {
       if (error) throw error
 
       if (data.user) {
-        // Insert user profile
-        const { error: profileError } = await supabase.from("user_profiles").insert({
+        // Insert user profile into profiles with full_name
+        const { error: profileError } = await supabase.from("profiles").insert({
           id: data.user.id,
           email: email,
-          first_name: firstName,
-          last_name: lastName,
+          full_name: fullName,
           role: role,
         })
 
@@ -89,29 +86,17 @@ export default function SignUpPage() {
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSignUp} className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="firstName">First Name</Label>
-                  <Input
-                    id="firstName"
-                    type="text"
-                    required
-                    value={firstName}
-                    onChange={(e) => setFirstName(e.target.value)}
-                    className="bg-input border-border"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="lastName">Last Name</Label>
-                  <Input
-                    id="lastName"
-                    type="text"
-                    required
-                    value={lastName}
-                    onChange={(e) => setLastName(e.target.value)}
-                    className="bg-input border-border"
-                  />
-                </div>
+              <div className="space-y-2">
+                <Label htmlFor="fullName">Full Name</Label>
+                <Input
+                  id="fullName"
+                  type="text"
+                  placeholder="e.g. Alex Johnson"
+                  required
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  className="bg-input border-border"
+                />
               </div>
 
               <div className="space-y-2">

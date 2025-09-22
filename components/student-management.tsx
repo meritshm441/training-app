@@ -94,6 +94,31 @@ export function StudentManagement({ students, courses }: StudentManagementProps)
     }
   }
 
+  const handleCreateDemoStudent = async () => {
+    setIsLoading(true)
+    try {
+      // Create a demo student profile
+      const { data, error } = await supabase
+        .from("profiles")
+        .insert({
+          email: `demo-student-${Date.now()}@example.com`,
+          full_name: `Demo Student ${Math.floor(Math.random() * 1000)}`,
+          role: "student"
+        })
+        .select()
+        .single()
+
+      if (error) throw error
+
+      toast.success("Demo student created successfully!")
+      router.refresh()
+    } catch (error) {
+      toast.error("Failed to create demo student")
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
   const openEnrollDialog = (student: Student) => {
     setSelectedStudent(student)
     setIsEnrollOpen(true)
@@ -247,6 +272,15 @@ export function StudentManagement({ students, courses }: StudentManagementProps)
                   : "Students will appear here once they sign up and get enrolled."
                 }
               </p>
+              {!searchTerm && filterRole === "all" && (
+                <Button 
+                  onClick={handleCreateDemoStudent}
+                  disabled={isLoading}
+                  className="mt-4"
+                >
+                  {isLoading ? "Creating..." : "Create Demo Student"}
+                </Button>
+              )}
             </CardContent>
           </Card>
         )}
